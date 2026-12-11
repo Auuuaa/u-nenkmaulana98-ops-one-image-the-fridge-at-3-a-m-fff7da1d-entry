@@ -1,6 +1,6 @@
 // One Image: The Fridge at 3 A.M.
 // Pure Node 22 stdlib. Self-written PNG encoder + vector rasterizer.
-// Deterministic: no random, no Date, no network. Output: /output/entry.png (1024x1024).
+// Deterministic: no random, no Date, no network. Output: $MAKEFUN_OUTPUT_DIR/entry.png when set, else <script-dir>/output/entry.png (1024x1024).
 import * as fs from "node:fs";
 import * as path from "node:path";
 import * as zlib from "node:zlib";
@@ -444,7 +444,8 @@ function drawScene(): void {
 function main(): void {
   drawScene();
   const png = encodePng(buf, W, H);
-  const outDir = path.join(path.dirname(new URL(import.meta.url).pathname), "output");
+  const scriptDir = path.dirname(new URL(import.meta.url).pathname);
+  const outDir = process.env.MAKEFUN_OUTPUT_DIR ? process.env.MAKEFUN_OUTPUT_DIR : path.join(scriptDir, "output");
   fs.mkdirSync(outDir, { recursive: true });
   fs.writeFileSync(path.join(outDir, "entry.png"), png);
 }
